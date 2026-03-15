@@ -60,6 +60,7 @@ Singleton per tenant. Stores wedding details, public site configuration, and RSV
 | sections | []SectionConfig | Ordered list of public site sections with content |
 | rsvp_fields | []RSVPFieldConfig | Configurable RSVP form fields |
 | rsvp_locked | bool | Default false; when true, the public RSVP token endpoint rejects new submissions |
+| theme | enum | Visual theme for the public site: dark_elegant (default), light_romantic, minimal |
 | created_at | time.Time | |
 | updated_at | time.Time | |
 
@@ -312,6 +313,8 @@ Configurable sections — each is an independent component toggled via WeddingCo
 7. **RSVP CTA** — button linking to the RSVP form
 
 Sections are ordered and can be individually enabled/disabled. Each section's content is editable via the Website Config page in the authenticated app.
+
+**Style templates:** The public site ships with a small set of selectable visual themes (e.g. dark/elegant, light/romantic, minimal). The selected theme is stored as `theme: enum` on `WeddingConfig`. All themes render the same section components — only typography, color palette, and spacing change. Custom per-element styling is out of scope for v1.
 
 ---
 
