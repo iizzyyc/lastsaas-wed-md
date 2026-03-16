@@ -98,8 +98,8 @@ export const guestGroupsApi = {
 // Public wedding site (no auth — uses plain axios, not the authenticated `api` instance)
 const publicAxios = axios.create({ baseURL: '' });
 export const publicWeddingApi = {
-  get: (): Promise<PublicWeddingConfig> =>
-    publicAxios.get<PublicWeddingConfig>('/api/public/wedding').then(r => r.data),
+  get: (slug: string): Promise<PublicWeddingConfig> =>
+    publicAxios.get<PublicWeddingConfig>(`/api/public/wedding/${slug}`).then(r => r.data),
 };
 
 export const rsvpApi = {

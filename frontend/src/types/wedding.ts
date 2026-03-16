@@ -24,6 +24,7 @@ export interface WeddingConfig {
   heroImageUrl: string;
   dressCode: string;
   customDomain: string;
+  slug: string;
   totalBudget: number;
   rsvpLocked: boolean;
   rsvpFields: RSVPFieldConfig[];

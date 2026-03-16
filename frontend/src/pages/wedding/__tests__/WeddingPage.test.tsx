@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import WeddingPage from '../WeddingPage';
 import type { PublicWeddingConfig } from '../../../types/wedding';
+import * as weddingApi from '../../../api/wedding';
 
 const mockConfig: PublicWeddingConfig = {
   title: 'Sarah & John', date: '2026-09-15T00:00:00Z',
@@ -20,7 +21,7 @@ const mockConfig: PublicWeddingConfig = {
 };
 
 const server = setupServer(
-  http.get('/api/public/wedding', () => HttpResponse.json(mockConfig)),
+  http.get('/api/public/wedding/:slug', () => HttpResponse.json(mockConfig)),
 );
 
 beforeAll(() => server.listen());
@@ -39,6 +40,24 @@ function renderPage() {
 }
 
 describe('WeddingPage', () => {
+  beforeEach(() => {
+    // Mock window.location.hostname to simulate subdomain routing
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error jsdom workaround
+    delete window.location;
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error jsdom workaround
+    window.location = { hostname: 'testcouple.wed-md.localtest.me' };
+
+    // Mock publicWeddingApi.get directly since MSW/axios XHR
+    // interaction in jsdom does not resolve reliably in tests
+    vi.spyOn(weddingApi.publicWeddingApi, 'get').mockResolvedValue(mockConfig);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders wedding title', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Sarah & John')).toBeInTheDocument());

@@ -9,6 +9,14 @@ import RegistrySection from './sections/RegistrySection';
 import RSVPCTASection from './sections/RSVPCTASection';
 import type { SectionConfig } from '../../types/wedding';
 
+function extractWeddingSlug(): string {
+  // "zach.wed-md.localtest.me" → "zach"
+  // "zach.wed-md.com" → "zach"
+  // "localhost" → ""
+  const match = window.location.hostname.match(/^([a-z0-9-]+)\.wed-md\./);
+  return match ? match[1] : '';
+}
+
 const THEME_CLASS: Record<string, string> = {
   dark_elegant: 'bg-gray-950 text-white',
   light_romantic: 'bg-rose-50 text-gray-900',
@@ -16,25 +24,36 @@ const THEME_CLASS: Record<string, string> = {
 };
 
 export default function WeddingPage() {
+  const slug = extractWeddingSlug();
+
   const { data: config, isLoading, isError } = useQuery({
-    queryKey: ['publicWedding'],
-    queryFn: publicWeddingApi.get,
+    queryKey: ['publicWedding', slug],
+    queryFn: () => publicWeddingApi.get(slug),
+    enabled: !!slug,
   });
 
+  if (!slug) return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-950 text-white">
+      <div className="text-center opacity-50">
+        <p>No wedding found at this address.</p>
+        <p className="text-sm mt-2">Access your wedding at <code>your-slug.wed-md.com/wedding</code></p>
+      </div>
+    </div>
+  );
+
   if (isLoading) return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center bg-gray-950 text-white">
       <div className="text-center opacity-50">Loading…</div>
     </div>
   );
 
   if (isError || !config) return (
-    <div className="min-h-screen flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center bg-gray-950 text-white">
       <div className="text-center opacity-50">Wedding site not available.</div>
     </div>
   );
 
   const themeClass = THEME_CLASS[config.theme] || 'bg-gray-950 text-white';
-
   const enabledSections = config.sections.filter((s: SectionConfig) => s.enabled);
 
   return (

@@ -4,6 +4,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { weddingConfigApi } from '../../../api/wedding';
 
+function titleToSlug(t: string): string {
+  return t
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .substring(0, 50);
+}
+
 export default function WeddingSettingsPage() {
   const queryClient = useQueryClient();
   const { data: config, isLoading } = useQuery({ queryKey: ['weddingConfig'], queryFn: weddingConfigApi.get });
@@ -15,6 +24,7 @@ export default function WeddingSettingsPage() {
   const [dressCode, setDressCode] = useState('');
   const [totalBudgetDollars, setTotalBudgetDollars] = useState('');
   const [rsvpLocked, setRsvpLocked] = useState(false);
+  const [slug, setSlug] = useState('');
 
   useEffect(() => {
     if (!config) return;
@@ -26,6 +36,7 @@ export default function WeddingSettingsPage() {
     // totalBudget stored as cents, display as dollars
     setTotalBudgetDollars(config.totalBudget ? String(config.totalBudget / 100) : '');
     setRsvpLocked(config.rsvpLocked ?? false);
+    setSlug(config.slug || '');
   }, [config]);
 
   const save = useMutation({
@@ -46,6 +57,7 @@ export default function WeddingSettingsPage() {
       dressCode,
       totalBudget: totalBudgetDollars ? Math.round(parseFloat(totalBudgetDollars) * 100) : 0,
       rsvpLocked,
+      slug,
     });
   }
 
@@ -88,6 +100,35 @@ export default function WeddingSettingsPage() {
           <div>
             <label className="block text-sm text-dark-300 mb-1">Dress code</label>
             <input value={dressCode} onChange={e => setDressCode(e.target.value)} placeholder="Black Tie" className="w-full bg-dark-800 border border-dark-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary-500" />
+          </div>
+
+          <div>
+            <label className="block text-sm text-dark-300 mb-1">Public URL slug</label>
+            <div className="flex gap-2">
+              <input
+                value={slug}
+                onChange={e => setSlug(
+                  e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').substring(0, 50)
+                )}
+                placeholder="zach-and-sarah"
+                className="flex-1 bg-dark-800 border border-dark-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary-500 font-mono text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setSlug(titleToSlug(title))}
+                className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-dark-300 rounded-lg text-sm transition-colors"
+              >
+                Auto
+              </button>
+            </div>
+            <p className="text-xs text-dark-500 mt-1">Lowercase letters, digits, and hyphens only.</p>
+            {slug && (
+              <div className="mt-2 p-3 bg-dark-800/50 rounded-lg text-xs text-dark-400 space-y-1">
+                <p className="font-medium text-dark-300">Your public wedding URLs:</p>
+                <p>Local dev: <code className="text-primary-400">{slug}.wed-md.localtest.me:4280/wedding</code></p>
+                <p>Production: <code className="text-primary-400">{slug}.wed-md.com/wedding</code></p>
+              </div>
+            )}
           </div>
         </div>
 
