@@ -191,8 +191,8 @@ func (h *WeddingConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Reque
 func (h *WeddingConfigHandler) GetPublicConfigBySlug(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	slug := mux.Vars(r)["slug"]
-	if slug == "" {
-		respondWithError(w, http.StatusBadRequest, "slug is required")
+	if slug == "" || len(slug) > 50 || !models.ValidSlug(slug) {
+		respondWithError(w, http.StatusNotFound, "Wedding not found")
 		return
 	}
 
