@@ -368,6 +368,7 @@ func main() {
 	})
 	weddingConfigHandler := handlers.NewWeddingConfigHandler(database, sysLogger)
 	guestsHandler := handlers.NewGuestsHandler(database, emailService, sysLogger, cfg.JWT.AccessSecret, cfg.Frontend.URL)
+	tablesHandler := handlers.NewTablesHandler(database, sysLogger)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -681,6 +682,15 @@ func main() {
 	weddingAPI.HandleFunc("/guests", guestsHandler.ListGuests).Methods("GET")
 	weddingAPI.HandleFunc("/guests/{id}", guestsHandler.UpdateGuest).Methods("PUT")
 	weddingAPI.HandleFunc("/guests/{id}", guestsHandler.DeleteGuest).Methods("DELETE")
+
+	// Table routes (admin+)
+	weddingAPI.HandleFunc("/tables", tablesHandler.ListTables).Methods("GET")
+	weddingAPI.HandleFunc("/tables", tablesHandler.CreateTable).Methods("POST")
+	weddingAPI.HandleFunc("/tables/{id}", tablesHandler.UpdateTable).Methods("PUT")
+	weddingAPI.HandleFunc("/tables/{id}", tablesHandler.DeleteTable).Methods("DELETE")
+
+	// Group-table assignment (admin+)
+	weddingAPI.HandleFunc("/groups/{id}/table", tablesHandler.AssignGroupToTable).Methods("PUT")
 
 	// Admin routes — three tiers:
 	//   adminAPI   = root tenant + user role  (read-only access to all admin data)
