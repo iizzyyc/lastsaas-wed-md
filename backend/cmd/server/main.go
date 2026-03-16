@@ -422,7 +422,7 @@ func main() {
 	api.HandleFunc("/branding/pages", brandingHandler.ListPublicPages).Methods("GET")
 
 	// Public wedding site data (no auth)
-	api.HandleFunc("/public/wedding", weddingConfigHandler.GetPublicConfig).Methods("GET")
+	api.HandleFunc("/public/wedding/{slug}", weddingConfigHandler.GetPublicConfigBySlug).Methods("GET")
 	api.HandleFunc("/public/rsvp/{token}", rsvpHandler.GetRSVP).Methods("GET")
 	api.HandleFunc("/public/rsvp/{token}", rsvpHandler.SubmitRSVP).Methods("POST")
 

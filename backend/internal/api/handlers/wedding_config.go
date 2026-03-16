@@ -11,6 +11,7 @@ import (
 	"lastsaas/internal/syslog"
 	"lastsaas/internal/validation"
 
+	"github.com/gorilla/mux"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -102,6 +103,7 @@ func (h *WeddingConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Reque
 		RSVPFields   []models.RSVPFieldConfig `json:"rsvpFields"`
 		RSVPLocked   bool                    `json:"rsvpLocked"`
 		Theme        models.WeddingTheme     `json:"theme"`
+		Slug         string                  `json:"slug"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -151,6 +153,12 @@ func (h *WeddingConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Reque
 		update["$set"].(bson.M)["date"] = req.Date
 	}
 
+	if req.Slug != "" {
+		update["$set"].(bson.M)["slug"] = req.Slug
+	} else {
+		update["$unset"] = bson.M{"slug": ""}
+	}
+
 	opts := options.FindOneAndUpdate().
 		SetUpsert(true).
 		SetReturnDocument(options.After)
@@ -177,29 +185,23 @@ func (h *WeddingConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Reque
 	respondWithJSON(w, http.StatusOK, updated)
 }
 
-// GetPublicConfig returns the public wedding config — sections + content only.
+// GetPublicConfigBySlug returns the public wedding config for the given slug.
 // No auth required. Used by the public wedding site frontend.
-func (h *WeddingConfigHandler) GetPublicConfig(w http.ResponseWriter, r *http.Request) {
+// Slug is extracted from the URL path: GET /api/public/wedding/{slug}
+func (h *WeddingConfigHandler) GetPublicConfigBySlug(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-
-	// Find the first non-root tenant's wedding config
-	// (single-tenant wedding deployment — one wedding per system)
-	tenantColl := h.db.Tenants()
-	var tenant struct {
-		ID primitive.ObjectID `bson:"_id"`
-	}
-	if err := tenantColl.FindOne(ctx, bson.M{"isRoot": false}, options.FindOne().SetSort(bson.D{{Key: "createdAt", Value: 1}})).Decode(&tenant); err != nil {
-		respondWithError(w, http.StatusNotFound, "Wedding not found")
+	slug := mux.Vars(r)["slug"]
+	if slug == "" {
+		respondWithError(w, http.StatusBadRequest, "slug is required")
 		return
 	}
 
 	var cfg models.WeddingConfig
-	if err := h.db.WeddingConfigs().FindOne(ctx, bson.M{"tenantId": tenant.ID}).Decode(&cfg); err != nil {
-		respondWithError(w, http.StatusNotFound, "Wedding config not found")
+	if err := h.db.WeddingConfigs().FindOne(ctx, bson.M{"slug": slug}).Decode(&cfg); err != nil {
+		respondWithError(w, http.StatusNotFound, "Wedding not found")
 		return
 	}
 
-	// Return only public fields (title, date, venue, sections, theme)
 	type publicConfig struct {
 		Title        string                 `json:"title"`
 		Date         time.Time              `json:"date"`
