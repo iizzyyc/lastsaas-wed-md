@@ -6,7 +6,7 @@ export default function HeroSection({ config }: Props) {
   const subtitle = heroSection?.content.subtitle;
   return (
     <section className="min-h-screen flex flex-col items-center justify-center text-center px-6 py-20 relative">
-      {config.heroImageUrl && (
+      {/^(https?:\/\/|\/)/.test(config.heroImageUrl) && (
         <div className="absolute inset-0 bg-cover bg-center opacity-20" style={{ backgroundImage: `url(${config.heroImageUrl})` }} />
       )}
       <div className="relative z-10">

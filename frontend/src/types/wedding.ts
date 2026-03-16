@@ -47,6 +47,30 @@ export interface SectionConfig {
   content: SectionContent;
 }
 
+export interface GalleryPhoto {
+  url: string;
+  caption: string;
+}
+
+export interface PartyMember {
+  name: string;
+  title: string;
+  photoUrl: string;
+  role: string;
+}
+
+export interface ScheduleEvent {
+  time: string;
+  title: string;
+  description: string;
+  location: string;
+}
+
+export interface RegistryLink {
+  label: string;
+  url: string;
+}
+
 export interface SectionContent {
   heading?: string;
   body?: string;
@@ -55,6 +79,10 @@ export interface SectionContent {
   text?: string;
   photoUrl?: string;
   ctaText?: string;
+  photos?: GalleryPhoto[];
+  members?: PartyMember[];
+  events?: ScheduleEvent[];
+  links?: RegistryLink[];
 }
 
 export interface BudgetCategory {

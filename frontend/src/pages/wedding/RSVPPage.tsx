@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { rsvpApi } from '../../api/wedding';
-import type { Guest, AttendingStatus, GuestSubmission } from '../../types/wedding';
+import type { Guest, AttendingStatus, GuestSubmission, RSVPGetResponse } from '../../types/wedding';
 
 export default function RSVPPage() {
   const { token = '' } = useParams<{ token: string }>();
@@ -65,21 +65,22 @@ export default function RSVPPage() {
     </div>
   );
 
-  const attendingField = data!.rsvpFields.find(f => f.field === 'attending' && f.enabled);
-  const mealField = data!.rsvpFields.find(f => f.field === 'meal' && f.enabled);
-  const dietaryField = data!.rsvpFields.find(f => f.field === 'dietary' && f.enabled);
-  const songField = data!.rsvpFields.find(f => f.field === 'song_request' && f.enabled);
-  const noteField = data!.rsvpFields.find(f => f.field === 'note_to_couple' && f.enabled);
-  const plusOneField = data!.rsvpFields.find(f => f.field === 'plus_one' && f.enabled);
+  const rsvpData = data as RSVPGetResponse;
+  const attendingField = rsvpData.rsvpFields.find(f => f.field === 'attending' && f.enabled);
+  const mealField = rsvpData.rsvpFields.find(f => f.field === 'meal' && f.enabled);
+  const dietaryField = rsvpData.rsvpFields.find(f => f.field === 'dietary' && f.enabled);
+  const songField = rsvpData.rsvpFields.find(f => f.field === 'song_request' && f.enabled);
+  const noteField = rsvpData.rsvpFields.find(f => f.field === 'note_to_couple' && f.enabled);
+  const plusOneField = rsvpData.rsvpFields.find(f => f.field === 'plus_one' && f.enabled);
 
   return (
     <div className="min-h-screen bg-gray-950 text-white py-16 px-6">
       <div className="max-w-lg mx-auto">
         <h1 className="text-3xl font-serif font-bold text-center mb-2">RSVP</h1>
-        <p className="text-center opacity-60 mb-10">{data!.group.name}</p>
+        <p className="text-center opacity-60 mb-10">{rsvpData.group.name}</p>
 
         <form onSubmit={e => { e.preventDefault(); submit.mutate(); }} className="space-y-8">
-          {data!.guests.map((guest: Guest) => (
+          {rsvpData.guests.map((guest: Guest) => (
             <div key={guest.id} className="bg-white/5 border border-white/10 rounded-2xl p-6">
               <h2 className="font-semibold text-lg mb-4">
                 {guest.firstName} {guest.lastName}
@@ -110,36 +111,36 @@ export default function RSVPPage() {
 
               {mealField && (
                 <div className="mb-4">
-                  <label className="block text-sm opacity-70 mb-1">{mealField.label}</label>
-                  <input value={responses[guest.id]?.mealPreference || ''} onChange={e => setGuestField(guest.id, 'mealPreference', e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
+                  <label htmlFor={`meal-${guest.id}`} className="block text-sm opacity-70 mb-1">{mealField.label}</label>
+                  <input id={`meal-${guest.id}`} value={responses[guest.id]?.mealPreference || ''} onChange={e => setGuestField(guest.id, 'mealPreference', e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
                 </div>
               )}
 
               {dietaryField && (
                 <div className="mb-4">
-                  <label className="block text-sm opacity-70 mb-1">{dietaryField.label}</label>
-                  <input value={responses[guest.id]?.dietaryRestrictions || ''} onChange={e => setGuestField(guest.id, 'dietaryRestrictions', e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
+                  <label htmlFor={`dietary-${guest.id}`} className="block text-sm opacity-70 mb-1">{dietaryField.label}</label>
+                  <input id={`dietary-${guest.id}`} value={responses[guest.id]?.dietaryRestrictions || ''} onChange={e => setGuestField(guest.id, 'dietaryRestrictions', e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
                 </div>
               )}
 
               {songField && (
                 <div className="mb-4">
-                  <label className="block text-sm opacity-70 mb-1">{songField.label}</label>
-                  <input value={responses[guest.id]?.songRequest || ''} onChange={e => setGuestField(guest.id, 'songRequest', e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
+                  <label htmlFor={`song-${guest.id}`} className="block text-sm opacity-70 mb-1">{songField.label}</label>
+                  <input id={`song-${guest.id}`} value={responses[guest.id]?.songRequest || ''} onChange={e => setGuestField(guest.id, 'songRequest', e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
                 </div>
               )}
 
               {noteField && (
                 <div className="mb-4">
-                  <label className="block text-sm opacity-70 mb-1">{noteField.label}</label>
-                  <textarea value={responses[guest.id]?.noteToCouple || ''} onChange={e => setGuestField(guest.id, 'noteToCouple', e.target.value)} rows={2} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
+                  <label htmlFor={`note-${guest.id}`} className="block text-sm opacity-70 mb-1">{noteField.label}</label>
+                  <textarea id={`note-${guest.id}`} value={responses[guest.id]?.noteToCouple || ''} onChange={e => setGuestField(guest.id, 'noteToCouple', e.target.value)} rows={2} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
                 </div>
               )}
 
               {plusOneField && (responses[guest.id]?.attending || guest.attending) === 'yes' && (
                 <div>
-                  <label className="block text-sm opacity-70 mb-1">{plusOneField.label} — Guest name</label>
-                  <input value={responses[guest.id]?.plusOneName || ''} onChange={e => setGuestField(guest.id, 'plusOneName', e.target.value)} placeholder="Plus one's name" className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
+                  <label htmlFor={`plusone-${guest.id}`} className="block text-sm opacity-70 mb-1">{plusOneField.label} — Guest name</label>
+                  <input id={`plusone-${guest.id}`} value={responses[guest.id]?.plusOneName || ''} onChange={e => setGuestField(guest.id, 'plusOneName', e.target.value)} placeholder="Plus one's name" className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none" />
                 </div>
               )}
             </div>

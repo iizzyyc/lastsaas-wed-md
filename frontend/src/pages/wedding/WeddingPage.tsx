@@ -9,6 +9,12 @@ import RegistrySection from './sections/RegistrySection';
 import RSVPCTASection from './sections/RSVPCTASection';
 import type { SectionConfig } from '../../types/wedding';
 
+const THEME_CLASS: Record<string, string> = {
+  dark_elegant: 'bg-gray-950 text-white',
+  light_romantic: 'bg-rose-50 text-gray-900',
+  minimal: 'bg-white text-gray-900',
+};
+
 export default function WeddingPage() {
   const { data: config, isLoading, isError } = useQuery({
     queryKey: ['publicWedding'],
@@ -27,16 +33,12 @@ export default function WeddingPage() {
     </div>
   );
 
-  const themeClass: Record<string, string> = {
-    dark_elegant: 'bg-gray-950 text-white',
-    light_romantic: 'bg-rose-50 text-gray-900',
-    minimal: 'bg-white text-gray-900',
-  };
+  const themeClass = THEME_CLASS[config.theme] || 'bg-gray-950 text-white';
 
   const enabledSections = config.sections.filter((s: SectionConfig) => s.enabled);
 
   return (
-    <div className={`min-h-screen font-serif ${themeClass[config.theme] || 'bg-gray-950 text-white'}`}>
+    <div className={`min-h-screen font-serif ${themeClass}`}>
       {enabledSections.map((section: SectionConfig) => {
         switch (section.type) {
           case 'hero': return <HeroSection key="hero" config={config} />;
