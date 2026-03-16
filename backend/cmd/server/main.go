@@ -367,6 +367,7 @@ func main() {
 		"microsoft": microsoftOAuth != nil,
 	})
 	weddingConfigHandler := handlers.NewWeddingConfigHandler(database, sysLogger)
+	guestsHandler := handlers.NewGuestsHandler(database, emailService, sysLogger, cfg.JWT.AccessSecret, cfg.Frontend.URL)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -666,6 +667,20 @@ func main() {
 	weddingOwnerAPI := weddingAPI.PathPrefix("").Subrouter()
 	weddingOwnerAPI.Use(middleware.RequireRole(models.RoleOwner))
 	weddingOwnerAPI.HandleFunc("/config", weddingConfigHandler.UpdateConfig).Methods("PUT")
+
+	// Guest group routes (admin+)
+	weddingAPI.HandleFunc("/groups", guestsHandler.ListGroups).Methods("GET")
+	weddingAPI.HandleFunc("/groups", guestsHandler.CreateGroup).Methods("POST")
+	weddingAPI.HandleFunc("/groups/{id}", guestsHandler.UpdateGroup).Methods("PUT")
+	weddingAPI.HandleFunc("/groups/{id}", guestsHandler.DeleteGroup).Methods("DELETE")
+	weddingAPI.HandleFunc("/groups/{id}/guests", guestsHandler.ListGuestsInGroup).Methods("GET")
+	weddingAPI.HandleFunc("/groups/{id}/guests", guestsHandler.AddGuestToGroup).Methods("POST")
+	weddingAPI.HandleFunc("/groups/{id}/invite", guestsHandler.SendInvite).Methods("POST")
+
+	// Guest routes (admin+)
+	weddingAPI.HandleFunc("/guests", guestsHandler.ListGuests).Methods("GET")
+	weddingAPI.HandleFunc("/guests/{id}", guestsHandler.UpdateGuest).Methods("PUT")
+	weddingAPI.HandleFunc("/guests/{id}", guestsHandler.DeleteGuest).Methods("DELETE")
 
 	// Admin routes — three tiers:
 	//   adminAPI   = root tenant + user role  (read-only access to all admin data)
