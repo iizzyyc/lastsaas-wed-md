@@ -59,7 +59,7 @@ export const vendorsApi = {
     api.put<Vendor>(`/wedding/vendors/${id}`, data).then(r => r.data),
   delete: (id: string): Promise<{ message: string }> =>
     api.delete<{ message: string }>(`/wedding/vendors/${id}`).then(r => r.data),
-  updateStatus: (id: string, status: string): Promise<Vendor> =>
+  updateStatus: (id: string, status: VendorStatus): Promise<Vendor> =>
     api.put<Vendor>(`/wedding/vendors/${id}/status`, { status }).then(r => r.data),
 };
 
