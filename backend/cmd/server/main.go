@@ -366,6 +366,7 @@ func main() {
 		"github":    githubOAuth != nil,
 		"microsoft": microsoftOAuth != nil,
 	})
+	weddingConfigHandler := handlers.NewWeddingConfigHandler(database, sysLogger)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -414,6 +415,9 @@ func main() {
 	api.HandleFunc("/branding/media/{id}", brandingHandler.ServeMedia).Methods("GET")
 	api.HandleFunc("/branding/page/{slug}", brandingHandler.GetPublicPage).Methods("GET")
 	api.HandleFunc("/branding/pages", brandingHandler.ListPublicPages).Methods("GET")
+
+	// Public wedding site data (no auth)
+	api.HandleFunc("/public/wedding", weddingConfigHandler.GetPublicConfig).Methods("GET")
 
 	// --- Guarded routes (require system to be initialized) ---
 	guarded := api.PathPrefix("").Subrouter()
@@ -649,6 +653,19 @@ func main() {
 	billingOwner.HandleFunc("/checkout", billingHandler.Checkout).Methods("POST")
 	billingOwner.HandleFunc("/portal", billingHandler.Portal).Methods("POST")
 	billingOwner.HandleFunc("/cancel", billingHandler.CancelSubscription).Methods("POST")
+
+	// Wedding API (require JWT + tenant + admin role)
+	weddingAPI := guarded.PathPrefix("/wedding").Subrouter()
+	weddingAPI.Use(authMiddleware.RequireAuth)
+	weddingAPI.Use(tenantMiddleware.RequireTenant)
+	weddingAPI.Use(middleware.RequireRole(models.RoleAdmin))
+
+	// Config — GET: admin+, PUT: owner only
+	weddingAPI.HandleFunc("/config", weddingConfigHandler.GetConfig).Methods("GET")
+
+	weddingOwnerAPI := weddingAPI.PathPrefix("").Subrouter()
+	weddingOwnerAPI.Use(middleware.RequireRole(models.RoleOwner))
+	weddingOwnerAPI.HandleFunc("/config", weddingConfigHandler.UpdateConfig).Methods("PUT")
 
 	// Admin routes — three tiers:
 	//   adminAPI   = root tenant + user role  (read-only access to all admin data)
