@@ -41,13 +41,13 @@ export default function VendorsPage() {
   });
 
   const createVendor = useMutation({
-    mutationFn: () => vendorsApi.create(form),
+    mutationFn: (data: typeof emptyForm) => vendorsApi.create(data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['vendors'] }); toast.success('Vendor added'); closeModal(); },
     onError: () => toast.error('Failed to add vendor'),
   });
 
   const updateVendor = useMutation({
-    mutationFn: () => vendorsApi.update(editingVendor!.id, form),
+    mutationFn: ({ id, data }: { id: string; data: typeof emptyForm }) => vendorsApi.update(id, data),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['vendors'] }); toast.success('Vendor updated'); closeModal(); },
     onError: () => toast.error('Failed to update vendor'),
   });
@@ -136,7 +136,7 @@ export default function VendorsPage() {
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 overflow-y-auto">
           <div className="bg-dark-900 border border-dark-800 rounded-2xl p-6 w-full max-w-lg my-auto">
             <h2 className="text-lg font-semibold text-white mb-4">{editingVendor ? 'Edit Vendor' : 'New Vendor'}</h2>
-            <form onSubmit={e => { e.preventDefault(); editingVendor ? updateVendor.mutate() : createVendor.mutate(); }} className="space-y-3">
+            <form onSubmit={e => { e.preventDefault(); editingVendor ? updateVendor.mutate({ id: editingVendor!.id, data: form }) : createVendor.mutate(form); }} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
                   <label className="block text-sm text-dark-300 mb-1">Name *</label>
