@@ -23,8 +23,10 @@ export default function BudgetPage() {
   // Item modal state
   const [addingItemToCat, setAddingItemToCat] = useState<string | null>(null);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
-  const [itemName, setItemName] = useState('');
-  const [itemNotes, setItemNotes] = useState('');
+  const [newItemName, setNewItemName] = useState('');
+  const [newItemNotes, setNewItemNotes] = useState('');
+  const [editItemName, setEditItemName] = useState('');
+  const [editItemNotes, setEditItemNotes] = useState('');
 
   // Quote state
   const [addingQuoteToItem, setAddingQuoteToItem] = useState<string | null>(null);
@@ -68,14 +70,14 @@ export default function BudgetPage() {
   });
 
   const createItem = useMutation({
-    mutationFn: (categoryId: string) => budgetApi.createItem(categoryId, { name: itemName, notes: itemNotes }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['budget'] }); toast.success('Item added'); setAddingItemToCat(null); setItemName(''); setItemNotes(''); },
+    mutationFn: (categoryId: string) => budgetApi.createItem(categoryId, { name: newItemName, notes: newItemNotes }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['budget'] }); toast.success('Item added'); setAddingItemToCat(null); setNewItemName(''); setNewItemNotes(''); },
     onError: () => toast.error('Failed to add item'),
   });
 
   const updateItem = useMutation({
-    mutationFn: () => budgetApi.updateItem(editingItemId!, { name: itemName, notes: itemNotes }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['budget'] }); toast.success('Item updated'); setEditingItemId(null); setItemName(''); setItemNotes(''); },
+    mutationFn: () => budgetApi.updateItem(editingItemId!, { name: editItemName, notes: editItemNotes }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['budget'] }); toast.success('Item updated'); setEditingItemId(null); setEditItemName(''); setEditItemNotes(''); },
     onError: () => toast.error('Failed to update item'),
   });
 
@@ -177,7 +179,7 @@ export default function BudgetPage() {
                             {item.estimatedAmount != null && <span className="text-xs text-dark-400">{formatCurrency(item.estimatedAmount)} est</span>}
                             {item.actualAmount != null && <span className="text-xs text-green-400">{formatCurrency(item.actualAmount)} actual</span>}
                             <button
-                              onClick={() => { setEditingItemId(item.id); setItemName(item.name); setItemNotes(item.notes); setAddingItemToCat(null); }}
+                              onClick={() => { setEditingItemId(item.id); setEditItemName(item.name); setEditItemNotes(item.notes); setAddingItemToCat(null); setNewItemName(''); setNewItemNotes(''); }}
                               className="p-1 text-dark-500 hover:text-white text-xs"
                             >Edit</button>
                             <button onClick={() => { if (confirm(`Delete "${item.name}"?`)) deleteItem.mutate(item.id); }} className="p-1 text-dark-500 hover:text-red-400">
@@ -187,7 +189,7 @@ export default function BudgetPage() {
                           {/* Edit item inline */}
                           {editingItemId === item.id && (
                             <form onSubmit={e => { e.preventDefault(); updateItem.mutate(); }} className="flex items-center gap-2 mt-1">
-                              <input value={itemName} onChange={e => setItemName(e.target.value)} required className="flex-1 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-sm text-white" />
+                              <input value={editItemName} onChange={e => setEditItemName(e.target.value)} required className="flex-1 bg-dark-800 border border-dark-700 rounded px-2 py-1 text-sm text-white" />
                               <button type="submit" className="px-2 py-1 bg-primary-600 text-white rounded text-xs">Save</button>
                               <button type="button" onClick={() => setEditingItemId(null)} className="px-2 py-1 text-dark-400 text-xs">Cancel</button>
                             </form>
@@ -226,12 +228,12 @@ export default function BudgetPage() {
                     {/* Add item */}
                     {addingItemToCat === cat.id ? (
                       <form onSubmit={e => { e.preventDefault(); createItem.mutate(cat.id); }} className="flex items-center gap-2 mt-3">
-                        <input value={itemName} onChange={e => setItemName(e.target.value)} placeholder="Item name" required className="flex-1 bg-dark-800 border border-dark-700 rounded-lg px-2 py-1 text-sm text-white" />
+                        <input value={newItemName} onChange={e => setNewItemName(e.target.value)} placeholder="Item name" required className="flex-1 bg-dark-800 border border-dark-700 rounded-lg px-2 py-1 text-sm text-white" />
                         <button type="submit" className="px-3 py-1 bg-primary-600 text-white rounded-lg text-sm">Add</button>
                         <button type="button" onClick={() => setAddingItemToCat(null)} className="px-3 py-1 text-dark-400 text-sm">Cancel</button>
                       </form>
                     ) : (
-                      <button onClick={() => { setAddingItemToCat(cat.id); setEditingItemId(null); setItemName(''); setItemNotes(''); }} className="mt-3 flex items-center gap-1 text-xs text-dark-500 hover:text-white">
+                      <button onClick={() => { setAddingItemToCat(cat.id); setEditingItemId(null); setNewItemName(''); setNewItemNotes(''); setEditItemName(''); setEditItemNotes(''); }} className="mt-3 flex items-center gap-1 text-xs text-dark-500 hover:text-white">
                         <Plus className="w-3 h-3" /> Add item
                       </button>
                     )}
