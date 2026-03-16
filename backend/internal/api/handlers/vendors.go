@@ -99,6 +99,7 @@ func (h *VendorsHandler) CreateVendor(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, http.StatusInternalServerError, "Failed to create vendor")
 		return
 	}
+	h.syslog.Low(ctx, "vendor created tenant_id="+tenant.ID.Hex()+" vendor_id="+vendor.ID.Hex())
 	respondWithJSON(w, http.StatusCreated, vendor)
 }
 
@@ -137,6 +138,7 @@ func (h *VendorsHandler) UpdateVendor(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, http.StatusBadRequest, "name is required")
 		return
 	}
+	// Empty status means "keep existing" — use the dedicated UpdateVendorStatus endpoint for status changes.
 	if req.Status != "" && !models.ValidVendorStatus(models.VendorStatus(req.Status)) {
 		respondWithError(w, http.StatusBadRequest, "Invalid vendor status")
 		return
@@ -208,6 +210,7 @@ func (h *VendorsHandler) DeleteVendor(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, http.StatusNotFound, "Vendor not found")
 		return
 	}
+	h.syslog.Low(ctx, "vendor deleted tenant_id="+tenant.ID.Hex()+" vendor_id="+vendorID.Hex())
 	// Clear vendorId on linked quotes (quotes are preserved)
 	h.db.Quotes().UpdateMany(ctx, //nolint:errcheck
 		bson.M{"vendorId": vendorID, "tenantId": tenant.ID},
