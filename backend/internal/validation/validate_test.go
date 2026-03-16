@@ -619,6 +619,24 @@ func TestValidate_WeddingConfig_SlugInvalidChars(t *testing.T) {
 	}
 }
 
+func TestValidate_WeddingConfig_SlugLeadingHyphen(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = "-invalid"
+	err := Validate(&cfg)
+	if err == nil {
+		t.Fatal("expected validation error for slug starting with hyphen")
+	}
+}
+
+func TestValidate_WeddingConfig_SlugTrailingHyphen(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = "invalid-"
+	err := Validate(&cfg)
+	if err == nil {
+		t.Fatal("expected validation error for slug ending with hyphen")
+	}
+}
+
 func TestValidate_WeddingConfig_SlugTooLong(t *testing.T) {
 	cfg := validWeddingSlugConfig()
 	cfg.Slug = strings.Repeat("a", 51)

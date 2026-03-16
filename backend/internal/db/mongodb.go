@@ -365,7 +365,7 @@ func (m *MongoDB) ensureIndexes() {
 		"users": true, "tenants": true, "financial_transactions": true,
 		"api_keys": true, "config_vars": true, "stripe_mappings": true,
 		"custom_pages": true, "branding_assets": true, "webauthn_credentials": true,
-		"sso_connections": true, "auth_codes": true,
+		"sso_connections": true, "auth_codes": true, "wedding_configs": true,
 	}
 
 	for _, idx := range indexes {
