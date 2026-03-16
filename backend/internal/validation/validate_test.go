@@ -589,3 +589,49 @@ func TestValidate_GuestInvalidEmail(t *testing.T) {
 		t.Fatal("expected validation error for invalid guest email")
 	}
 }
+
+// ── WeddingConfig Slug ────────────────────────────────────────────────────────
+
+func validWeddingSlugConfig() models.WeddingConfig {
+	return models.WeddingConfig{
+		TenantID:  primitive.NewObjectID(),
+		Title:     "Z & S",
+		Slug:      "z-and-s",
+		Theme:     models.ThemeDarkElegant,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+}
+
+func TestValidate_WeddingConfig_ValidSlug(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	if err := Validate(&cfg); err != nil {
+		t.Errorf("expected valid wedding config to pass: %v", err)
+	}
+}
+
+func TestValidate_WeddingConfig_SlugInvalidChars(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = "My Wedding!"
+	err := Validate(&cfg)
+	if err == nil {
+		t.Fatal("expected validation error for invalid slug chars")
+	}
+}
+
+func TestValidate_WeddingConfig_SlugTooLong(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = strings.Repeat("a", 51)
+	err := Validate(&cfg)
+	if err == nil {
+		t.Fatal("expected validation error for slug too long")
+	}
+}
+
+func TestValidate_WeddingConfig_EmptySlugAllowed(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = ""
+	if err := Validate(&cfg); err != nil {
+		t.Errorf("expected empty slug to be allowed (optional): %v", err)
+	}
+}

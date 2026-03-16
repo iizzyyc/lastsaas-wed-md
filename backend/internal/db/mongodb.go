@@ -307,6 +307,7 @@ func (m *MongoDB) ensureIndexes() {
 			"wedding_configs",
 			[]mongo.IndexModel{
 				{Keys: bson.D{{Key: "tenantId", Value: 1}}, Options: options.Index().SetUnique(true)},
+				{Keys: bson.D{{Key: "slug", Value: 1}}, Options: options.Index().SetUnique(true).SetSparse(true)},
 			},
 		},
 		{

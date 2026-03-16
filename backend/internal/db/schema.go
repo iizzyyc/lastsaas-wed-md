@@ -651,6 +651,10 @@ func weddingConfigsSchema() CollectionSchema {
 						"minLength": 1,
 						"maxLength": 200,
 					},
+					"slug": bson.M{
+						"bsonType":  "string",
+						"maxLength": 50,
+					},
 					"totalBudget": bson.M{"bsonType": "long", "minimum": 0},
 					"rsvpLocked":  bson.M{"bsonType": "bool"},
 					"theme": bson.M{

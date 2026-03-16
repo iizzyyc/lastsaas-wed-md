@@ -96,6 +96,7 @@ type WeddingConfig struct {
 	HeroImageURL string             `json:"heroImageUrl" bson:"heroImageUrl" validate:"max=2000"`
 	DressCode    string             `json:"dressCode" bson:"dressCode" validate:"max=200"`
 	CustomDomain string             `json:"customDomain" bson:"customDomain" validate:"max=253"`
+	Slug         string             `json:"slug" bson:"slug,omitempty" validate:"omitempty,max=50,slug"`
 	TotalBudget  int64              `json:"totalBudget" bson:"totalBudget" validate:"min=0"`
 	Sections     []SectionConfig    `json:"sections" bson:"sections"`
 	RSVPFields   []RSVPFieldConfig  `json:"rsvpFields" bson:"rsvpFields"`
