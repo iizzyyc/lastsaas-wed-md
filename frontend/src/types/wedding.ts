@@ -1,0 +1,169 @@
+// Wedding app types
+
+export type VendorStatus =
+  | 'Researching'
+  | 'Contacted'
+  | 'Quoted'
+  | 'Booked'
+  | 'Deposit Paid'
+  | 'Contract Signed'
+  | 'Final Payment Due'
+  | 'Paid in Full';
+
+export type AttendingStatus = 'yes' | 'no' | 'pending';
+
+export interface WeddingConfig {
+  id: string;
+  tenantId: string;
+  title: string;
+  date: string | null;
+  venue: string;
+  totalBudget: number;
+  rsvpLocked: boolean;
+  rsvpFields: RSVPFieldConfig[];
+  sections: SectionConfig[];
+  theme: WeddingTheme;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RSVPFieldConfig {
+  field: string;
+  label: string;
+  enabled: boolean;
+}
+
+export interface SectionConfig {
+  type: string;
+  enabled: boolean;
+  content: SectionContent;
+}
+
+export interface SectionContent {
+  heading?: string;
+  body?: string;
+  imageUrl?: string;
+}
+
+export interface WeddingTheme {
+  primaryColor: string;
+  fontFamily: string;
+  backgroundStyle: string;
+}
+
+export interface BudgetCategory {
+  id: string;
+  tenantId: string;
+  name: string;
+  allocatedAmount: number;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetItem {
+  id: string;
+  tenantId: string;
+  categoryId: string;
+  name: string;
+  estimatedAmount: number | null;
+  actualAmount: number | null;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Quote {
+  id: string;
+  tenantId: string;
+  budgetItemId: string;
+  vendorId?: string;
+  vendorName: string;
+  amount: number;
+  notes: string;
+  isSelected: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Vendor {
+  id: string;
+  tenantId: string;
+  name: string;
+  category: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  websiteUrl: string;
+  status: VendorStatus;
+  notes: string;
+  depositPaidAt?: string;
+  contractSignedAt?: string;
+  finalPaymentDue?: string;
+  finalPaidAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WeddingTable {
+  id: string;
+  tenantId: string;
+  name: string;
+  capacity: number;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GuestGroup {
+  id: string;
+  tenantId: string;
+  name: string;
+  primaryEmail: string;
+  notes: string;
+  tableId?: string;
+  rsvpSubmittedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Guest {
+  id: string;
+  tenantId: string;
+  groupId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  isPrimary: boolean;
+  isPlusOne: boolean;
+  attending: AttendingStatus;
+  mealPreference: string;
+  dietaryRestrictions: string;
+  songRequest: string;
+  noteToCouple: string;
+  rsvpResponses?: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Budget rollup response types
+export interface BudgetResponse {
+  totalBudget: number;
+  totalEstimated: number;
+  totalActual: number;
+  totalRemaining: number | null;
+  categories: BudgetCategoryResponse[];
+}
+
+export interface BudgetCategoryResponse {
+  category: BudgetCategory;
+  items: BudgetItemResponse[];
+  totalEstimated: number;
+  totalActual: number;
+  remaining: number | null;
+}
+
+export interface BudgetItemResponse {
+  item: BudgetItem;
+  quotes: Quote[];
+}
