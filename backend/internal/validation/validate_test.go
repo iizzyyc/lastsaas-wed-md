@@ -637,6 +637,23 @@ func TestValidate_WeddingConfig_SlugTrailingHyphen(t *testing.T) {
 	}
 }
 
+func TestValidate_WeddingConfig_SingleCharSlug(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = "a"
+	if err := Validate(&cfg); err != nil {
+		t.Errorf("expected single-char slug to be valid: %v", err)
+	}
+}
+
+func TestValidate_WeddingConfig_SlugUppercase(t *testing.T) {
+	cfg := validWeddingSlugConfig()
+	cfg.Slug = "MyWedding"
+	err := Validate(&cfg)
+	if err == nil {
+		t.Fatal("expected validation error for uppercase slug")
+	}
+}
+
 func TestValidate_WeddingConfig_SlugTooLong(t *testing.T) {
 	cfg := validWeddingSlugConfig()
 	cfg.Slug = strings.Repeat("a", 51)
