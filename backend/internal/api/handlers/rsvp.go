@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"lastsaas/internal/db"
@@ -61,7 +62,7 @@ func (h *RSVPHandler) verifyAndLookupGroup(r *http.Request, rawToken string) (*m
 	}
 	// Parse payload: groupId:tenantId:expires:nonce
 	payload := string(payloadBytes)
-	parts := rsvpSplitN(payload, ":", 4)
+	parts := strings.SplitN(payload, ":", 4)
 	if len(parts) < 3 {
 		return nil, nil, http.StatusUnauthorized, "Malformed token"
 	}
@@ -89,32 +90,15 @@ func (h *RSVPHandler) verifyAndLookupGroup(r *http.Request, rawToken string) (*m
 
 	// Fetch wedding config to check rsvp_locked
 	var weddingCfg models.WeddingConfig
-	_ = h.db.WeddingConfigs().FindOne(ctx, bson.M{"tenantId": group.TenantID}).Decode(&weddingCfg)
+	err = h.db.WeddingConfigs().FindOne(ctx, bson.M{"tenantId": group.TenantID}).Decode(&weddingCfg)
+	if err != nil && err != mongo.ErrNoDocuments {
+		return nil, nil, http.StatusInternalServerError, "Failed to load configuration"
+	}
 	if weddingCfg.RSVPLocked {
 		return nil, nil, http.StatusForbidden, "RSVPs are currently closed"
 	}
 
 	return &group, &weddingCfg, 0, ""
-}
-
-func rsvpSplitN(s, sep string, n int) []string {
-	var result []string
-	for i := 0; i < n-1; i++ {
-		idx := -1
-		for j := 0; j <= len(s)-len(sep); j++ {
-			if s[j:j+len(sep)] == sep {
-				idx = j
-				break
-			}
-		}
-		if idx < 0 {
-			break
-		}
-		result = append(result, s[:idx])
-		s = s[idx+len(sep):]
-	}
-	result = append(result, s)
-	return result
 }
 
 // GetRSVP GET /api/public/rsvp/:token
