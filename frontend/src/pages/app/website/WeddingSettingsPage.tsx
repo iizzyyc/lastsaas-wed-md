@@ -115,7 +115,7 @@ export default function WeddingSettingsPage() {
               />
               <button
                 type="button"
-                onClick={() => setSlug(titleToSlug(title))}
+                onClick={() => { const s = titleToSlug(title); if (s) setSlug(s); }}
                 className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-dark-300 rounded-lg text-sm transition-colors"
               >
                 Auto
