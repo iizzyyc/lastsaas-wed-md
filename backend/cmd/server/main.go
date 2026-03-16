@@ -371,6 +371,7 @@ func main() {
 	tablesHandler := handlers.NewTablesHandler(database, sysLogger)
 	budgetHandler := handlers.NewBudgetHandler(database, sysLogger)
 	vendorsHandler := handlers.NewVendorsHandler(database, sysLogger)
+	rsvpHandler := handlers.NewRSVPHandler(database, cfg.JWT.AccessSecret)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -422,6 +423,8 @@ func main() {
 
 	// Public wedding site data (no auth)
 	api.HandleFunc("/public/wedding", weddingConfigHandler.GetPublicConfig).Methods("GET")
+	api.HandleFunc("/public/rsvp/{token}", rsvpHandler.GetRSVP).Methods("GET")
+	api.HandleFunc("/public/rsvp/{token}", rsvpHandler.SubmitRSVP).Methods("POST")
 
 	// --- Guarded routes (require system to be initialized) ---
 	guarded := api.PathPrefix("").Subrouter()
