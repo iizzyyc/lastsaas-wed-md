@@ -12,6 +12,7 @@ export default function SeatingPage() {
   const [tableName, setTableName] = useState('');
   const [tableCapacity, setTableCapacity] = useState(8);
   const [tableNotes, setTableNotes] = useState('');
+  const [assignSelectKey, setAssignSelectKey] = useState(0);
 
   const { data: tables = [], isLoading: loadingTables } = useQuery({
     queryKey: ['tables'],
@@ -134,12 +135,13 @@ export default function SeatingPage() {
                 </div>
                 {unassignedGroups.length > 0 && (
                   <select
+                    key={assignSelectKey}
                     className="mt-3 w-full bg-dark-800 border border-dark-700 rounded-lg px-2 py-1.5 text-sm text-dark-300 focus:outline-none"
                     defaultValue=""
                     onChange={e => {
                       if (e.target.value) {
                         assignGroup.mutate({ groupId: e.target.value, tableId: table.id });
-                        e.target.value = '';
+                        setAssignSelectKey(k => k + 1);
                       }
                     }}
                   >
