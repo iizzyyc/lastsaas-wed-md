@@ -1,5 +1,7 @@
 // Wedding app types
 
+export type WeddingTheme = 'dark_elegant' | 'light_romantic' | 'minimal';
+
 export type VendorStatus =
   | 'Researching'
   | 'Contacted'
@@ -17,7 +19,11 @@ export interface WeddingConfig {
   tenantId: string;
   title: string;
   date: string | null;
-  venue: string;
+  venueName: string;
+  venueAddress: string;
+  heroImageUrl: string;
+  dressCode: string;
+  customDomain: string;
   totalBudget: number;
   rsvpLocked: boolean;
   rsvpFields: RSVPFieldConfig[];
@@ -31,6 +37,8 @@ export interface RSVPFieldConfig {
   field: string;
   label: string;
   enabled: boolean;
+  required: boolean;
+  key: string;
 }
 
 export interface SectionConfig {
@@ -43,12 +51,10 @@ export interface SectionContent {
   heading?: string;
   body?: string;
   imageUrl?: string;
-}
-
-export interface WeddingTheme {
-  primaryColor: string;
-  fontFamily: string;
-  backgroundStyle: string;
+  subtitle?: string;
+  text?: string;
+  photoUrl?: string;
+  ctaText?: string;
 }
 
 export interface BudgetCategory {
