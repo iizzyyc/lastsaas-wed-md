@@ -310,3 +310,282 @@ func TestValidate_ErrorFormatting(t *testing.T) {
 		t.Errorf("expected 'validation failed:' prefix, got: %s", msg)
 	}
 }
+
+// ── WeddingConfig ─────────────────────────────────────────────────────────────
+
+func validWeddingConfig() models.WeddingConfig {
+	return models.WeddingConfig{
+		TenantID:  primitive.NewObjectID(),
+		Title:     "Sarah & John",
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+}
+
+func TestValidate_ValidWeddingConfig(t *testing.T) {
+	wc := validWeddingConfig()
+	if err := Validate(&wc); err != nil {
+		t.Errorf("expected valid wedding config to pass: %v", err)
+	}
+}
+
+func TestValidate_WeddingConfigMissingTitle(t *testing.T) {
+	wc := validWeddingConfig()
+	wc.Title = ""
+	if err := Validate(&wc); err == nil {
+		t.Fatal("expected validation error for missing title")
+	}
+}
+
+func TestValidate_WeddingConfigInvalidTheme(t *testing.T) {
+	wc := validWeddingConfig()
+	wc.Theme = "neon_chaos"
+	if err := Validate(&wc); err == nil {
+		t.Fatal("expected validation error for invalid theme")
+	}
+}
+
+func TestValidate_WeddingConfigNegativeBudget(t *testing.T) {
+	wc := validWeddingConfig()
+	wc.TotalBudget = -1
+	if err := Validate(&wc); err == nil {
+		t.Fatal("expected validation error for negative budget")
+	}
+}
+
+// ── BudgetCategory ────────────────────────────────────────────────────────────
+
+func validBudgetCategory() models.BudgetCategory {
+	return models.BudgetCategory{
+		TenantID:  primitive.NewObjectID(),
+		Name:      "Catering",
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+}
+
+func TestValidate_ValidBudgetCategory(t *testing.T) {
+	bc := validBudgetCategory()
+	if err := Validate(&bc); err != nil {
+		t.Errorf("expected valid budget category to pass: %v", err)
+	}
+}
+
+func TestValidate_BudgetCategoryMissingName(t *testing.T) {
+	bc := validBudgetCategory()
+	bc.Name = ""
+	if err := Validate(&bc); err == nil {
+		t.Fatal("expected validation error for missing name")
+	}
+}
+
+func TestValidate_BudgetCategoryNegativeAllocation(t *testing.T) {
+	bc := validBudgetCategory()
+	bc.AllocatedAmount = -100
+	if err := Validate(&bc); err == nil {
+		t.Fatal("expected validation error for negative allocated amount")
+	}
+}
+
+// ── BudgetItem ────────────────────────────────────────────────────────────────
+
+func validBudgetItem() models.BudgetItem {
+	return models.BudgetItem{
+		TenantID:   primitive.NewObjectID(),
+		CategoryID: primitive.NewObjectID(),
+		Name:       "Main reception catering",
+		CreatedAt:  time.Now(),
+		UpdatedAt:  time.Now(),
+	}
+}
+
+func TestValidate_ValidBudgetItem(t *testing.T) {
+	bi := validBudgetItem()
+	if err := Validate(&bi); err != nil {
+		t.Errorf("expected valid budget item to pass: %v", err)
+	}
+}
+
+func TestValidate_BudgetItemMissingName(t *testing.T) {
+	bi := validBudgetItem()
+	bi.Name = ""
+	if err := Validate(&bi); err == nil {
+		t.Fatal("expected validation error for missing name")
+	}
+}
+
+// ── Quote ─────────────────────────────────────────────────────────────────────
+
+func validQuote() models.Quote {
+	return models.Quote{
+		TenantID:     primitive.NewObjectID(),
+		BudgetItemID: primitive.NewObjectID(),
+		Amount:       500000,
+		CreatedAt:    time.Now(),
+		UpdatedAt:    time.Now(),
+	}
+}
+
+func TestValidate_ValidQuote(t *testing.T) {
+	q := validQuote()
+	if err := Validate(&q); err != nil {
+		t.Errorf("expected valid quote to pass: %v", err)
+	}
+}
+
+func TestValidate_QuoteNegativeAmount(t *testing.T) {
+	q := validQuote()
+	q.Amount = -1
+	if err := Validate(&q); err == nil {
+		t.Fatal("expected validation error for negative amount")
+	}
+}
+
+// ── Vendor ────────────────────────────────────────────────────────────────────
+
+func validVendor() models.Vendor {
+	return models.Vendor{
+		TenantID:  primitive.NewObjectID(),
+		Name:      "Fancy Flowers Co",
+		Status:    models.VendorResearching,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+}
+
+func TestValidate_ValidVendor(t *testing.T) {
+	v := validVendor()
+	if err := Validate(&v); err != nil {
+		t.Errorf("expected valid vendor to pass: %v", err)
+	}
+}
+
+func TestValidate_VendorMissingName(t *testing.T) {
+	v := validVendor()
+	v.Name = ""
+	if err := Validate(&v); err == nil {
+		t.Fatal("expected validation error for missing vendor name")
+	}
+}
+
+func TestValidate_VendorInvalidStatus(t *testing.T) {
+	v := validVendor()
+	v.Status = "Ghosted"
+	if err := Validate(&v); err == nil {
+		t.Fatal("expected validation error for invalid vendor status")
+	}
+}
+
+func TestValidate_VendorInvalidEmail(t *testing.T) {
+	v := validVendor()
+	v.ContactEmail = "not-an-email"
+	if err := Validate(&v); err == nil {
+		t.Fatal("expected validation error for invalid vendor contact email")
+	}
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+
+func validTable() models.Table {
+	return models.Table{
+		TenantID:  primitive.NewObjectID(),
+		Name:      "Table 1",
+		Capacity:  8,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+}
+
+func TestValidate_ValidTable(t *testing.T) {
+	tbl := validTable()
+	if err := Validate(&tbl); err != nil {
+		t.Errorf("expected valid table to pass: %v", err)
+	}
+}
+
+func TestValidate_TableZeroCapacity(t *testing.T) {
+	tbl := validTable()
+	tbl.Capacity = 0
+	if err := Validate(&tbl); err == nil {
+		t.Fatal("expected validation error for zero capacity")
+	}
+}
+
+// ── GuestGroup ────────────────────────────────────────────────────────────────
+
+func validGuestGroup() models.GuestGroup {
+	return models.GuestGroup{
+		TenantID:     primitive.NewObjectID(),
+		Name:         "The Smith Family",
+		PrimaryEmail: "smith@example.com",
+		CreatedAt:    time.Now(),
+		UpdatedAt:    time.Now(),
+	}
+}
+
+func TestValidate_ValidGuestGroup(t *testing.T) {
+	gg := validGuestGroup()
+	if err := Validate(&gg); err != nil {
+		t.Errorf("expected valid guest group to pass: %v", err)
+	}
+}
+
+func TestValidate_GuestGroupInvalidEmail(t *testing.T) {
+	gg := validGuestGroup()
+	gg.PrimaryEmail = "not-an-email"
+	if err := Validate(&gg); err == nil {
+		t.Fatal("expected validation error for invalid primary email")
+	}
+}
+
+func TestValidate_GuestGroupMissingName(t *testing.T) {
+	gg := validGuestGroup()
+	gg.Name = ""
+	if err := Validate(&gg); err == nil {
+		t.Fatal("expected validation error for missing group name")
+	}
+}
+
+// ── Guest ─────────────────────────────────────────────────────────────────────
+
+func validGuest() models.Guest {
+	return models.Guest{
+		TenantID:  primitive.NewObjectID(),
+		GroupID:   primitive.NewObjectID(),
+		FirstName: "Jane",
+		Attending: models.AttendingPending,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+	}
+}
+
+func TestValidate_ValidGuest(t *testing.T) {
+	g := validGuest()
+	if err := Validate(&g); err != nil {
+		t.Errorf("expected valid guest to pass: %v", err)
+	}
+}
+
+func TestValidate_GuestMissingFirstName(t *testing.T) {
+	g := validGuest()
+	g.FirstName = ""
+	if err := Validate(&g); err == nil {
+		t.Fatal("expected validation error for missing first name")
+	}
+}
+
+func TestValidate_GuestInvalidAttending(t *testing.T) {
+	g := validGuest()
+	g.Attending = "maybe"
+	if err := Validate(&g); err == nil {
+		t.Fatal("expected validation error for invalid attending status")
+	}
+}
+
+func TestValidate_GuestInvalidEmail(t *testing.T) {
+	g := validGuest()
+	g.Email = "bad"
+	if err := Validate(&g); err == nil {
+		t.Fatal("expected validation error for invalid guest email")
+	}
+}
