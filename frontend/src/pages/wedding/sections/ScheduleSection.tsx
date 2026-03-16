@@ -7,7 +7,7 @@ export default function ScheduleSection({ section }: Props) {
       <h2 className="text-3xl font-serif font-bold text-center mb-10">Schedule</h2>
       <div className="space-y-6">
         {events.map((ev, i) => (
-          <div key={`${ev.time}-${ev.title}` || i} className="flex gap-4">
+          <div key={`${ev.time}-${ev.title}-${i}`} className="flex gap-4">
             <div className="text-right w-20 flex-shrink-0 opacity-60 text-sm pt-0.5">{ev.time}</div>
             <div className="flex-1 pl-4 border-l border-current/20">
               <p className="font-semibold">{ev.title}</p>
