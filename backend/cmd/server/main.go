@@ -369,6 +369,7 @@ func main() {
 	weddingConfigHandler := handlers.NewWeddingConfigHandler(database, sysLogger)
 	guestsHandler := handlers.NewGuestsHandler(database, emailService, sysLogger, cfg.JWT.AccessSecret, cfg.Frontend.URL)
 	tablesHandler := handlers.NewTablesHandler(database, sysLogger)
+	budgetHandler := handlers.NewBudgetHandler(database, sysLogger)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -691,6 +692,22 @@ func main() {
 
 	// Group-table assignment (admin+)
 	weddingAPI.HandleFunc("/groups/{id}/table", tablesHandler.AssignGroupToTable).Methods("PUT")
+
+	// Budget routes (admin+)
+	weddingAPI.HandleFunc("/budget", budgetHandler.GetBudget).Methods("GET")
+	weddingAPI.HandleFunc("/budget/categories", budgetHandler.ListCategories).Methods("GET")
+	weddingAPI.HandleFunc("/budget/categories", budgetHandler.CreateCategory).Methods("POST")
+	weddingAPI.HandleFunc("/budget/categories/{id}", budgetHandler.UpdateCategory).Methods("PUT")
+	weddingAPI.HandleFunc("/budget/categories/{id}", budgetHandler.DeleteCategory).Methods("DELETE")
+	weddingAPI.HandleFunc("/budget/items", budgetHandler.ListItems).Methods("GET")
+	weddingAPI.HandleFunc("/budget/items", budgetHandler.CreateItem).Methods("POST")
+	weddingAPI.HandleFunc("/budget/items/{id}", budgetHandler.UpdateItem).Methods("PUT")
+	weddingAPI.HandleFunc("/budget/items/{id}", budgetHandler.DeleteItem).Methods("DELETE")
+	weddingAPI.HandleFunc("/budget/items/{id}/quotes", budgetHandler.ListQuotes).Methods("GET")
+	weddingAPI.HandleFunc("/budget/items/{id}/quotes", budgetHandler.AddQuote).Methods("POST")
+	weddingAPI.HandleFunc("/budget/quotes/{id}", budgetHandler.UpdateQuote).Methods("PUT")
+	weddingAPI.HandleFunc("/budget/quotes/{id}", budgetHandler.DeleteQuote).Methods("DELETE")
+	weddingAPI.HandleFunc("/budget/quotes/{id}/select", budgetHandler.SelectQuote).Methods("POST")
 
 	// Admin routes — three tiers:
 	//   adminAPI   = root tenant + user role  (read-only access to all admin data)
