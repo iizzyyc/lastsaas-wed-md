@@ -370,6 +370,7 @@ func main() {
 	guestsHandler := handlers.NewGuestsHandler(database, emailService, sysLogger, cfg.JWT.AccessSecret, cfg.Frontend.URL)
 	tablesHandler := handlers.NewTablesHandler(database, sysLogger)
 	budgetHandler := handlers.NewBudgetHandler(database, sysLogger)
+	vendorsHandler := handlers.NewVendorsHandler(database, sysLogger)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -708,6 +709,13 @@ func main() {
 	weddingAPI.HandleFunc("/budget/quotes/{id}", budgetHandler.UpdateQuote).Methods("PUT")
 	weddingAPI.HandleFunc("/budget/quotes/{id}", budgetHandler.DeleteQuote).Methods("DELETE")
 	weddingAPI.HandleFunc("/budget/quotes/{id}/select", budgetHandler.SelectQuote).Methods("POST")
+
+	// Vendor routes (admin+)
+	weddingAPI.HandleFunc("/vendors", vendorsHandler.ListVendors).Methods("GET")
+	weddingAPI.HandleFunc("/vendors", vendorsHandler.CreateVendor).Methods("POST")
+	weddingAPI.HandleFunc("/vendors/{id}", vendorsHandler.UpdateVendor).Methods("PUT")
+	weddingAPI.HandleFunc("/vendors/{id}", vendorsHandler.DeleteVendor).Methods("DELETE")
+	weddingAPI.HandleFunc("/vendors/{id}/status", vendorsHandler.UpdateVendorStatus).Methods("PUT")
 
 	// Admin routes — three tiers:
 	//   adminAPI   = root tenant + user role  (read-only access to all admin data)
