@@ -152,6 +152,35 @@ export interface Guest {
   updatedAt: string;
 }
 
+// Public wedding site types (no auth)
+export interface PublicWeddingConfig {
+  title: string;
+  date: string | null;
+  venueName: string;
+  venueAddress: string;
+  heroImageUrl: string;
+  dressCode: string;
+  theme: WeddingTheme;
+  sections: SectionConfig[];
+}
+
+// RSVP types
+export interface RSVPGetResponse {
+  group: GuestGroup;
+  guests: Guest[];
+  rsvpFields: RSVPFieldConfig[];
+}
+
+export interface GuestSubmission {
+  guestId: string;
+  attending: AttendingStatus;
+  mealPreference: string;
+  dietaryRestrictions: string;
+  songRequest: string;
+  noteToCouple: string;
+  plusOneName: string;
+}
+
 // Budget rollup response types
 export interface BudgetResponse {
   totalBudget: number;

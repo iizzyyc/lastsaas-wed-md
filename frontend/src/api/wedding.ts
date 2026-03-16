@@ -1,6 +1,7 @@
 // Wedding API client
 
 import api from './client';
+import axios from 'axios';
 import type {
   WeddingConfig,
   BudgetCategory,
@@ -12,6 +13,9 @@ import type {
   GuestGroup,
   Guest,
   BudgetResponse,
+  PublicWeddingConfig,
+  RSVPGetResponse,
+  GuestSubmission,
 } from '../types/wedding';
 
 // Config
@@ -89,6 +93,20 @@ export const guestGroupsApi = {
     api.post<{ message: string }>(`/wedding/groups/${id}/invite`).then(r => r.data),
   assignTable: (groupId: string, tableId: string | null): Promise<{ group: GuestGroup; warning?: string }> =>
     api.put<{ group: GuestGroup; warning?: string }>(`/wedding/groups/${groupId}/table`, { tableId }).then(r => r.data),
+};
+
+// Public wedding site (no auth — uses plain axios, not the authenticated `api` instance)
+const publicAxios = axios.create({ baseURL: '' });
+export const publicWeddingApi = {
+  get: (): Promise<PublicWeddingConfig> =>
+    publicAxios.get<PublicWeddingConfig>('/api/public/wedding').then(r => r.data),
+};
+
+export const rsvpApi = {
+  get: (token: string): Promise<RSVPGetResponse> =>
+    publicAxios.get<RSVPGetResponse>(`/api/public/rsvp/${token}`).then(r => r.data),
+  submit: (token: string, guests: GuestSubmission[]): Promise<{ message: string }> =>
+    publicAxios.post<{ message: string }>(`/api/public/rsvp/${token}`, { guests }).then(r => r.data),
 };
 
 // Guests

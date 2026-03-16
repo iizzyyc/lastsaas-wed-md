@@ -62,10 +62,10 @@ const GuestsPage = lazy(() => import('./pages/app/guests/GuestsPage'));
 const SeatingPage = lazy(() => import('./pages/app/seating/SeatingPage'));
 const BudgetPage = lazy(() => import('./pages/app/budget/BudgetPage'));
 const VendorsPage = lazy(() => import('./pages/app/vendors/VendorsPage'));
-const WebsitePage = lazy(() => import('./pages/app/wedding/WebsitePage'));
-const WeddingSettingsPage = lazy(() => import('./pages/app/wedding/WeddingSettingsPage'));
-const PublicWeddingSite = lazy(() => import('./pages/public/wedding/PublicWeddingSite'));
-const RSVPPage = lazy(() => import('./pages/public/rsvp/RSVPPage'));
+const WebsitePage = lazy(() => import('./pages/app/website/WebsiteConfigPage'));
+const WeddingSettingsPage = lazy(() => import('./pages/app/website/WeddingSettingsPage'));
+const PublicWeddingSite = lazy(() => import('./pages/wedding/WeddingPage'));
+const RSVPPage = lazy(() => import('./pages/wedding/RSVPPage'));
 
 // Public pages
 import LandingPage from './pages/public/LandingPage';
