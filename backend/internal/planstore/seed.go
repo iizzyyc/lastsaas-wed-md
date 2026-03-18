@@ -24,6 +24,7 @@ func Seed(ctx context.Context, database *db.MongoDB) error {
 			Description:          "Default free plan",
 			MonthlyPriceCents:    0,
 			AnnualDiscountPct:    0,
+			PricingModel:         models.PricingModelFlat,
 			UsageCreditsPerMonth: 0,
 			CreditResetPolicy:    models.CreditResetPolicyReset,
 			BonusCredits:         0,
