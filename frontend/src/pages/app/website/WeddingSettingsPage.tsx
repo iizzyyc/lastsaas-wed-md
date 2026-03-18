@@ -108,7 +108,7 @@ export default function WeddingSettingsPage() {
               <input
                 value={slug}
                 onChange={e => setSlug(
-                  e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').substring(0, 50)
+                  e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').substring(0, 50)
                 )}
                 placeholder="zach-and-sarah"
                 className="flex-1 bg-dark-800 border border-dark-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary-500 font-mono text-sm"

@@ -127,6 +127,10 @@ func (h *WeddingConfigHandler) UpdateConfig(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
+	if req.Slug != "" && !models.ValidSlug(req.Slug) {
+		respondWithError(w, http.StatusBadRequest, "invalid slug: use lowercase letters, digits, and hyphens only")
+		return
+	}
 
 	now := time.Now()
 	update := bson.M{
