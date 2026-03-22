@@ -366,6 +366,12 @@ func main() {
 		"github":    githubOAuth != nil,
 		"microsoft": microsoftOAuth != nil,
 	})
+	weddingConfigHandler := handlers.NewWeddingConfigHandler(database, sysLogger)
+	guestsHandler := handlers.NewGuestsHandler(database, emailService, sysLogger, cfg.JWT.AccessSecret, cfg.Frontend.URL)
+	tablesHandler := handlers.NewTablesHandler(database, sysLogger)
+	budgetHandler := handlers.NewBudgetHandler(database, sysLogger)
+	vendorsHandler := handlers.NewVendorsHandler(database, sysLogger)
+	rsvpHandler := handlers.NewRSVPHandler(database, cfg.JWT.AccessSecret)
 
 	// Initialize daily metrics service
 	metricsService := metrics.New(database)
@@ -414,6 +420,11 @@ func main() {
 	api.HandleFunc("/branding/media/{id}", brandingHandler.ServeMedia).Methods("GET")
 	api.HandleFunc("/branding/page/{slug}", brandingHandler.GetPublicPage).Methods("GET")
 	api.HandleFunc("/branding/pages", brandingHandler.ListPublicPages).Methods("GET")
+
+	// Public wedding site data (no auth)
+	api.HandleFunc("/public/wedding/{slug}", weddingConfigHandler.GetPublicConfigBySlug).Methods("GET")
+	api.HandleFunc("/public/rsvp/{token}", rsvpHandler.GetRSVP).Methods("GET")
+	api.HandleFunc("/public/rsvp/{token}", rsvpHandler.SubmitRSVP).Methods("POST")
 
 	// --- Guarded routes (require system to be initialized) ---
 	guarded := api.PathPrefix("").Subrouter()
@@ -649,6 +660,65 @@ func main() {
 	billingOwner.HandleFunc("/checkout", billingHandler.Checkout).Methods("POST")
 	billingOwner.HandleFunc("/portal", billingHandler.Portal).Methods("POST")
 	billingOwner.HandleFunc("/cancel", billingHandler.CancelSubscription).Methods("POST")
+
+	// Wedding API (require JWT + tenant + admin role)
+	weddingAPI := guarded.PathPrefix("/wedding").Subrouter()
+	weddingAPI.Use(authMiddleware.RequireAuth)
+	weddingAPI.Use(tenantMiddleware.RequireTenant)
+	weddingAPI.Use(middleware.RequireRole(models.RoleAdmin))
+
+	// Config — GET: admin+, PUT: owner only
+	weddingAPI.HandleFunc("/config", weddingConfigHandler.GetConfig).Methods("GET")
+
+	weddingOwnerAPI := weddingAPI.PathPrefix("").Subrouter()
+	weddingOwnerAPI.Use(middleware.RequireRole(models.RoleOwner))
+	weddingOwnerAPI.HandleFunc("/config", weddingConfigHandler.UpdateConfig).Methods("PUT")
+
+	// Guest group routes (admin+)
+	weddingAPI.HandleFunc("/groups", guestsHandler.ListGroups).Methods("GET")
+	weddingAPI.HandleFunc("/groups", guestsHandler.CreateGroup).Methods("POST")
+	weddingAPI.HandleFunc("/groups/{id}", guestsHandler.UpdateGroup).Methods("PUT")
+	weddingAPI.HandleFunc("/groups/{id}", guestsHandler.DeleteGroup).Methods("DELETE")
+	weddingAPI.HandleFunc("/groups/{id}/guests", guestsHandler.ListGuestsInGroup).Methods("GET")
+	weddingAPI.HandleFunc("/groups/{id}/guests", guestsHandler.AddGuestToGroup).Methods("POST")
+	weddingAPI.HandleFunc("/groups/{id}/invite", guestsHandler.SendInvite).Methods("POST")
+
+	// Guest routes (admin+)
+	weddingAPI.HandleFunc("/guests", guestsHandler.ListGuests).Methods("GET")
+	weddingAPI.HandleFunc("/guests/{id}", guestsHandler.UpdateGuest).Methods("PUT")
+	weddingAPI.HandleFunc("/guests/{id}", guestsHandler.DeleteGuest).Methods("DELETE")
+
+	// Table routes (admin+)
+	weddingAPI.HandleFunc("/tables", tablesHandler.ListTables).Methods("GET")
+	weddingAPI.HandleFunc("/tables", tablesHandler.CreateTable).Methods("POST")
+	weddingAPI.HandleFunc("/tables/{id}", tablesHandler.UpdateTable).Methods("PUT")
+	weddingAPI.HandleFunc("/tables/{id}", tablesHandler.DeleteTable).Methods("DELETE")
+
+	// Group-table assignment (admin+)
+	weddingAPI.HandleFunc("/groups/{id}/table", tablesHandler.AssignGroupToTable).Methods("PUT")
+
+	// Budget routes (admin+)
+	weddingAPI.HandleFunc("/budget", budgetHandler.GetBudget).Methods("GET")
+	weddingAPI.HandleFunc("/budget/categories", budgetHandler.ListCategories).Methods("GET")
+	weddingAPI.HandleFunc("/budget/categories", budgetHandler.CreateCategory).Methods("POST")
+	weddingAPI.HandleFunc("/budget/categories/{id}", budgetHandler.UpdateCategory).Methods("PUT")
+	weddingAPI.HandleFunc("/budget/categories/{id}", budgetHandler.DeleteCategory).Methods("DELETE")
+	weddingAPI.HandleFunc("/budget/items", budgetHandler.ListItems).Methods("GET")
+	weddingAPI.HandleFunc("/budget/items", budgetHandler.CreateItem).Methods("POST")
+	weddingAPI.HandleFunc("/budget/items/{id}", budgetHandler.UpdateItem).Methods("PUT")
+	weddingAPI.HandleFunc("/budget/items/{id}", budgetHandler.DeleteItem).Methods("DELETE")
+	weddingAPI.HandleFunc("/budget/items/{id}/quotes", budgetHandler.ListQuotes).Methods("GET")
+	weddingAPI.HandleFunc("/budget/items/{id}/quotes", budgetHandler.AddQuote).Methods("POST")
+	weddingAPI.HandleFunc("/budget/quotes/{id}", budgetHandler.UpdateQuote).Methods("PUT")
+	weddingAPI.HandleFunc("/budget/quotes/{id}", budgetHandler.DeleteQuote).Methods("DELETE")
+	weddingAPI.HandleFunc("/budget/quotes/{id}/select", budgetHandler.SelectQuote).Methods("POST")
+
+	// Vendor routes (admin+)
+	weddingAPI.HandleFunc("/vendors", vendorsHandler.ListVendors).Methods("GET")
+	weddingAPI.HandleFunc("/vendors", vendorsHandler.CreateVendor).Methods("POST")
+	weddingAPI.HandleFunc("/vendors/{id}", vendorsHandler.UpdateVendor).Methods("PUT")
+	weddingAPI.HandleFunc("/vendors/{id}", vendorsHandler.DeleteVendor).Methods("DELETE")
+	weddingAPI.HandleFunc("/vendors/{id}/status", vendorsHandler.UpdateVendorStatus).Methods("PUT")
 
 	// Admin routes — three tiers:
 	//   adminAPI   = root tenant + user role  (read-only access to all admin data)

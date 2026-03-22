@@ -293,3 +293,26 @@ func (s *ResendService) SendInvitationEmail(to, inviterName, tenantName, token s
 
 	return s.SendEmail(to, subject, html)
 }
+
+// SendWeddingInviteEmail sends an RSVP invitation to a guest group's primary email.
+func (s *ResendService) SendWeddingInviteEmail(to, groupName, weddingTitle, weddingDate, rsvpURL string) error {
+	subject := "You're invited! RSVP for " + weddingTitle
+	html := `<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:20px;">
+  <h1 style="color:#333;">You're Invited!</h1>
+  <p>Dear ` + groupName + `,</p>
+  <p>You are cordially invited to celebrate <strong>` + weddingTitle + `</strong>` +
+		func() string {
+			if weddingDate != "" {
+				return " on <strong>" + weddingDate + "</strong>"
+			}
+			return ""
+		}() + `.</p>
+  <p>Please RSVP using the link below:</p>
+  <p><a href="` + rsvpURL + `" style="background:#4f46e5;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;">RSVP Now</a></p>
+  <p style="color:#666;font-size:12px;">If the button doesn't work, copy this link: ` + rsvpURL + `</p>
+</body>
+</html>`
+	return s.SendEmail(to, subject, html)
+}

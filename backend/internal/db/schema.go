@@ -14,7 +14,7 @@ type CollectionSchema struct {
 	Schema     bson.M
 }
 
-// AllSchemas returns the JSON Schema validators for all 15 validated collections.
+// AllSchemas returns the JSON Schema validators for all 24 validated collections.
 func AllSchemas() []CollectionSchema {
 	return []CollectionSchema{
 		usersSchema(),
@@ -33,6 +33,14 @@ func AllSchemas() []CollectionSchema {
 		usageEventsSchema(),
 		ssoConnectionsSchema(),
 		eventDefinitionsSchema(),
+		weddingConfigsSchema(),
+		budgetCategoriesSchema(),
+		budgetItemsSchema(),
+		quotesSchema(),
+		vendorsSchema(),
+		weddingTablesSchema(),
+		guestGroupsSchema(),
+		guestsSchema(),
 	}
 }
 
@@ -623,6 +631,213 @@ func eventDefinitionsSchema() CollectionSchema {
 					"updatedAt": bson.M{
 						"bsonType": "date",
 					},
+				},
+			},
+		},
+	}
+}
+
+func weddingConfigsSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "wedding_configs",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "title", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId": bson.M{"bsonType": "objectId"},
+					"title": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 200,
+					},
+					"slug": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 50,
+						"pattern":   `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`,
+					},
+					"totalBudget": bson.M{"bsonType": "long", "minimum": 0},
+					"rsvpLocked":  bson.M{"bsonType": "bool"},
+					"theme": bson.M{
+						"bsonType": "string",
+						"enum":     bson.A{"dark_elegant", "light_romantic", "minimal", ""},
+					},
+					"createdAt": bson.M{"bsonType": "date"},
+					"updatedAt": bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func budgetCategoriesSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "budget_categories",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "name", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId": bson.M{"bsonType": "objectId"},
+					"name": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 200,
+					},
+					"allocatedAmount": bson.M{"bsonType": "long", "minimum": 0},
+					"createdAt":       bson.M{"bsonType": "date"},
+					"updatedAt":       bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func budgetItemsSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "budget_items",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "categoryId", "name", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId":   bson.M{"bsonType": "objectId"},
+					"categoryId": bson.M{"bsonType": "objectId"},
+					"name": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 300,
+					},
+					"estimatedAmount": bson.M{"bsonType": "long", "minimum": 0},
+					"actualAmount":    bson.M{"bsonType": "long", "minimum": 0},
+					"paid":            bson.M{"bsonType": "bool"},
+					"createdAt":       bson.M{"bsonType": "date"},
+					"updatedAt":       bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func quotesSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "quotes",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "budgetItemId", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId":     bson.M{"bsonType": "objectId"},
+					"budgetItemId": bson.M{"bsonType": "objectId"},
+					"amount":       bson.M{"bsonType": "long", "minimum": 0},
+					"selected":     bson.M{"bsonType": "bool"},
+					"createdAt":    bson.M{"bsonType": "date"},
+					"updatedAt":    bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func vendorsSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "vendors",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "name", "status", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId": bson.M{"bsonType": "objectId"},
+					"name": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 300,
+					},
+					"status": bson.M{
+						"bsonType": "string",
+						"enum": bson.A{
+							"Researching", "Contacted", "Quoted", "Booked",
+							"Deposit Paid", "Contract Signed", "Final Payment Due", "Paid in Full",
+						},
+					},
+					"createdAt": bson.M{"bsonType": "date"},
+					"updatedAt": bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func weddingTablesSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "wedding_tables",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "name", "capacity", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId": bson.M{"bsonType": "objectId"},
+					"name": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 200,
+					},
+					"capacity":  bson.M{"bsonType": "int", "minimum": 1},
+					"createdAt": bson.M{"bsonType": "date"},
+					"updatedAt": bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func guestGroupsSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "guest_groups",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "name", "primaryEmail", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId": bson.M{"bsonType": "objectId"},
+					"name": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 300,
+					},
+					"primaryEmail": bson.M{"bsonType": "string"},
+					"createdAt":    bson.M{"bsonType": "date"},
+					"updatedAt":    bson.M{"bsonType": "date"},
+				},
+			},
+		},
+	}
+}
+
+func guestsSchema() CollectionSchema {
+	return CollectionSchema{
+		Collection: "guests",
+		Schema: bson.M{
+			"$jsonSchema": bson.M{
+				"bsonType": "object",
+				"required": bson.A{"tenantId", "groupId", "firstName", "attending", "createdAt", "updatedAt"},
+				"properties": bson.M{
+					"tenantId": bson.M{"bsonType": "objectId"},
+					"groupId":  bson.M{"bsonType": "objectId"},
+					"firstName": bson.M{
+						"bsonType":  "string",
+						"minLength": 1,
+						"maxLength": 100,
+					},
+					"attending": bson.M{
+						"bsonType": "string",
+						"enum":     bson.A{"yes", "no", "pending"},
+					},
+					"isPrimary": bson.M{"bsonType": "bool"},
+					"isPlusOne": bson.M{"bsonType": "bool"},
+					"createdAt": bson.M{"bsonType": "date"},
+					"updatedAt": bson.M{"bsonType": "date"},
 				},
 			},
 		},

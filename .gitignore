@@ -42,3 +42,4 @@ dist/
 
 # MCP registry tokens
 .mcpregistry_*
+.superpowers/

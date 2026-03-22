@@ -55,6 +55,12 @@ func init() {
 		s := fl.Field().String()
 		return s == "" || s == "text" || s == "image" || s == "both"
 	})
+	v.RegisterValidation("valid_vendor_status", func(fl validator.FieldLevel) bool {
+		return models.ValidVendorStatus(models.VendorStatus(fl.Field().String()))
+	})
+	v.RegisterValidation("slug", func(fl validator.FieldLevel) bool {
+		return models.ValidSlug(fl.Field().String())
+	})
 }
 
 // Validate validates a struct using go-playground/validator tags.

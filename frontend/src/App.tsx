@@ -57,6 +57,16 @@ const AdminAnnouncementsPage = lazy(() => import('./pages/admin/AnnouncementsPag
 const AdminRootMembersPage = lazy(() => import('./pages/admin/RootMembersPage'));
 const AdminPMPage = lazy(() => import('./pages/admin/PMPage'));
 
+// Wedding app pages (lazy — loaded on demand)
+const GuestsPage = lazy(() => import('./pages/app/guests/GuestsPage'));
+const SeatingPage = lazy(() => import('./pages/app/seating/SeatingPage'));
+const BudgetPage = lazy(() => import('./pages/app/budget/BudgetPage'));
+const VendorsPage = lazy(() => import('./pages/app/vendors/VendorsPage'));
+const WebsitePage = lazy(() => import('./pages/app/website/WebsiteConfigPage'));
+const WeddingSettingsPage = lazy(() => import('./pages/app/website/WeddingSettingsPage'));
+const PublicWeddingSite = lazy(() => import('./pages/wedding/WeddingPage'));
+const RSVPPage = lazy(() => import('./pages/wedding/RSVPPage'));
+
 // Public pages
 import LandingPage from './pages/public/LandingPage';
 import CustomPage from './pages/public/CustomPage';
@@ -136,6 +146,10 @@ export default function App() {
                     {/* Public custom pages */}
                     <Route path="/p/:slug" element={<CustomPage />} />
 
+                    {/* Public wedding site and RSVP */}
+                    <Route path="/wedding" element={<Suspense fallback={<LazyFallback />}><PublicWeddingSite /></Suspense>} />
+                    <Route path="/rsvp/:token" element={<Suspense fallback={<LazyFallback />}><RSVPPage /></Suspense>} />
+
                     {/* Public auth routes (lazy-loaded) */}
                     <Route path="/login" element={<Suspense fallback={<LazyFallback />}><LoginPage /></Suspense>} />
                     <Route path="/signup" element={<Suspense fallback={<LazyFallback />}><SignupPage /></Suspense>} />
@@ -162,6 +176,14 @@ export default function App() {
                         <Route path="/activity" element={<ActivityPage />} />
                         <Route path="/test-entitlements" element={<TestEntitlementsPage />} />
                         <Route path="/messages" element={<Suspense fallback={<LazyFallback />}><AdminMessagesPage /></Suspense>} />
+
+                        {/* Wedding app routes */}
+                        <Route path="/wedding/guests" element={<Suspense fallback={<LazyFallback />}><GuestsPage /></Suspense>} />
+                        <Route path="/wedding/seating" element={<Suspense fallback={<LazyFallback />}><SeatingPage /></Suspense>} />
+                        <Route path="/wedding/budget" element={<Suspense fallback={<LazyFallback />}><BudgetPage /></Suspense>} />
+                        <Route path="/wedding/vendors" element={<Suspense fallback={<LazyFallback />}><VendorsPage /></Suspense>} />
+                        <Route path="/wedding/website" element={<Suspense fallback={<LazyFallback />}><WebsitePage /></Suspense>} />
+                        <Route path="/wedding/settings" element={<Suspense fallback={<LazyFallback />}><WeddingSettingsPage /></Suspense>} />
                       </Route>
 
                       {/* Admin routes (root tenant only, enforced by AdminLayout) */}

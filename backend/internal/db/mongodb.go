@@ -303,6 +303,61 @@ func (m *MongoDB) ensureIndexes() {
 				{Keys: bson.D{{Key: "parentId", Value: 1}}, Options: options.Index().SetSparse(true)},
 			},
 		},
+		{
+			"wedding_configs",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}, Options: options.Index().SetUnique(true)},
+				{Keys: bson.D{{Key: "slug", Value: 1}}, Options: options.Index().SetUnique(true).SetSparse(true)},
+			},
+		},
+		{
+			"budget_categories",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+				{Keys: bson.D{{Key: "tenantId", Value: 1}, {Key: "sortOrder", Value: 1}}},
+			},
+		},
+		{
+			"budget_items",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+				{Keys: bson.D{{Key: "tenantId", Value: 1}, {Key: "categoryId", Value: 1}}},
+			},
+		},
+		{
+			"quotes",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+				{Keys: bson.D{{Key: "tenantId", Value: 1}, {Key: "budgetItemId", Value: 1}}},
+			},
+		},
+		{
+			"vendors",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+				{Keys: bson.D{{Key: "tenantId", Value: 1}, {Key: "status", Value: 1}}},
+			},
+		},
+		{
+			"wedding_tables",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+			},
+		},
+		{
+			"guest_groups",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+				{Keys: bson.D{{Key: "rsvpTokenHash", Value: 1}}, Options: options.Index().SetSparse(true)},
+			},
+		},
+		{
+			"guests",
+			[]mongo.IndexModel{
+				{Keys: bson.D{{Key: "tenantId", Value: 1}}},
+				{Keys: bson.D{{Key: "tenantId", Value: 1}, {Key: "groupId", Value: 1}}},
+			},
+		},
 	}
 
 	// Collections where unique index failure is a data integrity risk
@@ -310,7 +365,7 @@ func (m *MongoDB) ensureIndexes() {
 		"users": true, "tenants": true, "financial_transactions": true,
 		"api_keys": true, "config_vars": true, "stripe_mappings": true,
 		"custom_pages": true, "branding_assets": true, "webauthn_credentials": true,
-		"sso_connections": true, "auth_codes": true,
+		"sso_connections": true, "auth_codes": true, "wedding_configs": true,
 	}
 
 	for _, idx := range indexes {
@@ -480,4 +535,36 @@ func (m *MongoDB) TelemetryEvents() *mongo.Collection {
 
 func (m *MongoDB) EventDefinitions() *mongo.Collection {
 	return m.Database.Collection("event_definitions")
+}
+
+func (m *MongoDB) WeddingConfigs() *mongo.Collection {
+	return m.Database.Collection("wedding_configs")
+}
+
+func (m *MongoDB) BudgetCategories() *mongo.Collection {
+	return m.Database.Collection("budget_categories")
+}
+
+func (m *MongoDB) BudgetItems() *mongo.Collection {
+	return m.Database.Collection("budget_items")
+}
+
+func (m *MongoDB) Quotes() *mongo.Collection {
+	return m.Database.Collection("quotes")
+}
+
+func (m *MongoDB) Vendors() *mongo.Collection {
+	return m.Database.Collection("vendors")
+}
+
+func (m *MongoDB) WeddingTables() *mongo.Collection {
+	return m.Database.Collection("wedding_tables")
+}
+
+func (m *MongoDB) GuestGroups() *mongo.Collection {
+	return m.Database.Collection("guest_groups")
+}
+
+func (m *MongoDB) Guests() *mongo.Collection {
+	return m.Database.Collection("guests")
 }
